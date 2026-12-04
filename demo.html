@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ladybug Yoyo Pomodoro — widget demo</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --demo-bg: #f6e9e7;
+      --demo-ink: #2b171a;
+      --demo-red: #d81e36;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      display: grid;
+      place-items: center;
+      gap: 18px;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(255, 255, 255, .9), transparent 34%),
+        radial-gradient(circle at 82% 84%, rgba(216, 30, 54, .12), transparent 38%),
+        var(--demo-bg);
+      color: var(--demo-ink);
+      font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .demo {
+      display: grid;
+      grid-template-columns: 380px 260px;
+      gap: 22px;
+      align-items: start;
+      max-width: 100%;
+    }
+    .stage {
+      width: 380px;
+      height: 420px;
+      position: relative;
+      border: 1px solid rgba(43, 23, 26, .16);
+      border-radius: 18px;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, .72), rgba(255, 245, 243, .3)),
+        repeating-linear-gradient(0deg, transparent 0 23px, rgba(43, 23, 26, .035) 23px 24px);
+      box-shadow: 0 18px 42px rgba(70, 30, 36, .16);
+      overflow: hidden;
+    }
+    .stage::after {
+      content: "380 × 420 container";
+      position: absolute;
+      left: 12px;
+      bottom: 10px;
+      font-size: 10px;
+      letter-spacing: .08em;
+      color: rgba(43, 23, 26, .36);
+    }
+    .panel {
+      display: grid;
+      gap: 12px;
+      padding: 16px;
+      border: 1px solid rgba(43, 23, 26, .14);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, .56);
+      backdrop-filter: blur(14px);
+    }
+    h1 { margin: 0; font-size: 18px; letter-spacing: -.02em; }
+    p { margin: 0; color: #6d4b50; font-size: 12px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; }
+    button.demo-btn {
+      appearance: none;
+      border: 1px solid rgba(43, 23, 26, .18);
+      border-radius: 10px;
+      background: #fff;
+      color: inherit;
+      padding: 7px 10px;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button.demo-btn:hover { border-color: var(--demo-red); color: var(--demo-red); }
+    button.demo-btn:focus-visible { outline: 2px solid var(--demo-red); outline-offset: 2px; }
+    .status {
+      min-height: 58px;
+      border-radius: 12px;
+      background: rgba(23, 17, 20, .06);
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+    .hint { font-size: 11px; color: #8a6a6f; }
+    @media (max-width: 720px) {
+      .demo { grid-template-columns: 1fr; }
+      .stage { width: min(380px, 100%); }
+    }
+  </style>
+</head>
+<body>
+  <div class="demo">
+    <div class="stage" id="stage"></div>
+    <aside class="panel">
+      <div>
+        <h1>Ladybug Yoyo Pomodoro</h1>
+        <p>Framework-free widget demo. Open this file directly — no server, no DSH.</p>
+      </div>
+      <div class="row">
+        <button class="demo-btn" id="start">start()</button>
+        <button class="demo-btn" id="pause">pause()</button>
+        <button class="demo-btn" id="reset">reset()</button>
+      </div>
+      <div class="row">
+        <button class="demo-btn" id="theme">theme: ladybug</button>
+        <button class="demo-btn" id="clear">clear storage</button>
+      </div>
+      <div class="status" id="status">mounting…</div>
+      <div class="hint">Drag the yoyo to move; drag its edge to resize. Click the string loop to close it. The timer keeps running while hidden.</div>
+    </aside>
+  </div>
+
+  <script src="widget/yoyo-widget.js"></script>
+  <script>
+    (() => {
+      const stage = document.getElementById('stage');
+      const status = document.getElementById('status');
+      let themeName = 'ladybug';
+
+      const themes = {
+        ladybug: { accent: '#D81E36', accentDeep: '#B3122A', ink: '#171114' },
+        noir: { accent: '#E8B23A', accentDeep: '#9A6C12', ink: '#11131A' },
+      };
+
+      const widget = window.createYoyoWidget({
+        container: stage,
+        version: '1.3.26',
+        theme: themes[themeName],
+        /* locale omitted: the widget ships with the same English strings as the plugin */
+        storage: window.localStorage,
+        soundEnabled: true,
+        onPhaseChange(state) {
+          status.textContent = [
+            'phase: ' + state.phase,
+            'remainingMs: ' + state.remainingMs,
+            'rounds: ' + state.rounds,
+          ].join('\n');
+        },
+        onFinish(state) {
+          status.textContent += '\n\nonFinish: ' + JSON.stringify(state);
+        },
+      });
+
+      widget.mount();
+
+      document.getElementById('start').addEventListener('click', () => widget.start());
+      document.getElementById('pause').addEventListener('click', () => widget.pause());
+      document.getElementById('reset').addEventListener('click', () => widget.reset());
+      document.getElementById('theme').addEventListener('click', () => {
+        themeName = themeName === 'ladybug' ? 'noir' : 'ladybug';
+        widget.setTheme(themes[themeName]);
+        document.getElementById('theme').textContent = 'theme: ' + themeName;
+      });
+      document.getElementById('clear').addEventListener('click', () => {
+        try {
+          localStorage.removeItem('ladybug-yoyo-pomodoro:widget');
+          localStorage.removeItem('ladybug-yoyo-pomodoro:sound');
+        } catch (error) { /* ignore */ }
+        status.textContent = 'storage cleared — reload to see the default position';
+      });
+
+      window.__yoyoDemo = { widget, stage };
+    })();
+  </script>
+</body>
+</html>

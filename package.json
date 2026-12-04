@@ -1,7 +1,7 @@
 {
   "name": "dsh-ladybug-yoyo-pomodoro",
-  "version": "1.3.6",
-  "description": "瓢虫少女悠悠球番茄钟 · Ladybug Yoyo Pomodoro — a fan-made round yoyo focus timer with an original completion chime for DeepSeek Harness.",
+  "version": "1.3.26",
+  "description": "A fan-made Miraculous Ladybug yoyo Pomodoro widget for DSH and other hosts: a round draggable 25-minute timer with a lid animation and an original completion chime.",
   "type": "module",
   "license": "MIT",
   "author": "JacobYixi",
@@ -24,7 +24,8 @@
     ".": "./index.js",
     "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
-    "./icon": "./icon.svg"
+    "./icon": "./icon.svg",
+    "./widget": "./widget/index.js"
   },
   "files": [
     "index.js",
@@ -34,7 +35,11 @@
     "docs",
     "icon.svg",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "widget",
+    "demo.html",
+    "demo/external-clock.html",
+    "CHANGELOG.md"
   ],
   "dsh": {
     "bundle": {
